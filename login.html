@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In • Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        html, body { height: 100%; }
+        .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .login-card { background: #ffffff; width: 100%; max-width: 440px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); overflow: hidden; }
+        .login-header { padding: 18px 22px; background: #2c3e50; color: #ecf0f1; display: flex; align-items: center; gap: 10px; }
+        .login-body { padding: 22px; }
+        .login-form .form-group { margin-bottom: 14px; }
+        .login-form label { display: block; margin-bottom: 6px; font-weight: 600; color: #2c3e50; }
+        .login-form input { width: 100%; padding: 10px 12px; border: 1px solid #dcdfe3; border-radius: 8px; font-size: 14px; }
+        .login-actions { margin-top: 16px; display: flex; gap: 10px; }
+        .btn-primary { background: #27ae60; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+        .helper { font-size: 12px; color: #7f8c8d; margin-top: 8px; }
+    </style>
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (isAuthenticated()) {
+                goToApp();
+                return;
+            }
+
+            const form = document.getElementById('loginForm');
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = String(document.getElementById('userName')?.value || '').trim();
+                const email = String(document.getElementById('userEmail')?.value || '').trim();
+                const phone = String(document.getElementById('userPhone')?.value || '').trim();
+
+                const emailOk = /.+@.+\..+/.test(email);
+                const phoneOk = /^\d{10}$/.test(phone.replace(/\D/g, ''));
+                if (!name || !emailOk || !phoneOk) {
+                    alert(!name ? 'Please enter your full name' : (!emailOk ? 'Please enter a valid email address' : 'Please enter a valid 10-digit phone number'));
+                    return;
+                }
+
+                setAuthUser({ name, email, phone, createdAt: new Date().toISOString() });
+                goToApp();
+            });
+        });
+    </script>
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-user-lock"></i>
+                <h3 style="margin:0;">Sign in to Expense Tracker</h3>
+            </div>
+            <div class="login-body">
+                <form id="loginForm" class="login-form" novalidate>
+                    <div class="form-group">
+                        <label for="userName">Full Name</label>
+                        <input type="text" id="userName" name="userName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userEmail">Email Address</label>
+                        <input type="email" id="userEmail" name="userEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userPhone">Phone Number</label>
+                        <input type="tel" id="userPhone" name="userPhone" placeholder="10-digit phone number" required>
+                    </div>
+                    <div class="login-actions">
+                        <button type="submit" class="btn-primary">Continue</button>
+                    </div>
+                    <p class="helper">Your info is stored locally in this browser only.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
